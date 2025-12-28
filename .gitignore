@@ -1,0 +1,79 @@
+# Dependencies
+node_modules/
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+
+# Production builds
+dist/
+build/
+.nuxt/
+.next/
+out/
+
+# Environment variables
+.env
+.env.local
+.env.development.local
+.env.test.local
+.env.production.local
+
+# IDE
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Backend specific
+Backend/.env
+Backend/node_modules/
+
+# Frontend specific
+Frontend/cookgpt/node_modules/
+Frontend/cookgpt/dist/
+
+# Logs
+logs
+*.log
+
+# Runtime data
+pids
+*.pid
+*.seed
+*.pid.lock
+
+# Coverage directory used by tools like istanbul
+coverage/
+*.lcov
+
+# Temporary folders
+tmp/
+temp/
+
+# Environment specific files that might contain secrets
+**/.env
+**/*.env
+**/env/
+**/local.env
+**/prod.env
+**/development.env
+**/staging.env
+**/production.env
+**/local
+**/prod
+**/development
+**/staging
+**/production
+
+# API keys and sensitive files
+**/*api*.key
+**/*API*.key
+**/*key*.txt
+**/*secret*.txt
+**/*token*.txt
+**/open ai api key.txt
