@@ -43,7 +43,7 @@ cookgpt-backend/
 ├── src/
 │   ├── index.js             # Main server file
 │   ├── services/
-│   │   ├── openaiService.js # OpenAI integration
+│   │   ├── aiService.js # Google Gemini integration
 │   │   └── nutritionService.js # Nutritionix integration
 │   ├── utils/
 │   │   └── jsonParser.js    # Safe JSON parsing
@@ -58,7 +58,7 @@ cookgpt-backend/
 ```env
 PORT=4000
 MOCK_MODE=true
-OPENAI_API_KEY=
+GROQ_API_KEY=
 NUTRITIONIX_APP_ID=
 NUTRITIONIX_API_KEY=
 ALLOWED_ORIGINS=http://localhost:5173

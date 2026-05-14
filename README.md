@@ -165,7 +165,7 @@ docker run -p 4000:4000 --env-file .env cookgpt-backend
    - Ensure frontend URL is included
 
 3. **API key issues**
-   - Verify OPENAI_API_KEY in backend `.env`
+   - Verify GEMINI_API_KEY in backend `.env`
    - Check that MOCK_MODE=false
 
 4. **Dependency issues**
@@ -177,7 +177,7 @@ Set `MOCK_MODE=true` in backend `.env` to use mock data without API keys.
 
 ## 📚 Additional Resources
 
-- [OpenAI API Documentation](https://platform.openai.com/docs)
+- [Google Gemini API Documentation](https://ai.google.dev/)
 - [Vite Documentation](https://vitejs.dev/guide/)
 - [Express.js Documentation](https://expressjs.com/)
 

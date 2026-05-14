@@ -149,8 +149,8 @@ NODE_ENV=development
 # Mock Mode (set to true to use mock data, false to use real APIs)
 MOCK_MODE=true
 
-# OpenAI Configuration
-OPENAI_API_KEY=your_openai_api_key_here
+# Groq API Configuration
+GROQ_API_KEY=your_groq_api_key_here
 
 # Nutritionix Configuration
 NUTRITIONIX_APP_ID=your_nutritionix_app_id

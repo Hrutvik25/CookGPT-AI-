@@ -6,12 +6,19 @@
 import express from 'express';
 import cors from 'cors';
 import dotenv from 'dotenv';
-import { generateRecipe } from './services/openaiService.js';
+import { generateRecipe } from './services/aiService.js';
 import { calculateNutrition, calculatePerServing } from './services/nutritionService.js';
 import { errorHandler, notFoundHandler } from './middleware/errorHandler.js';
+import connectDB, { Recipe } from './config/database.js';
 
 // Load environment variables
 dotenv.config();
+
+// Connect to MongoDB
+let dbConnection = null;
+connectDB().then(conn => {
+  dbConnection = conn;
+});
 
 // Create Express app
 const app = express();
@@ -122,9 +129,111 @@ app.post('/api/generate', async (req, res, next) => {
     };
 
     console.log('[API] Recipe generated successfully:', response.title);
+    
+    // Save to database if available
+    if (dbConnection) {
+      try {
+        const recipeRecord = new Recipe({
+          title: response.title,
+          ingredients: response.ingredients,
+          steps: response.steps,
+          alternatives: response.alternatives,
+          nutrition: response.nutrition,
+          servings: parseInt(servings),
+          diet: diet,
+          ingredientsInput: ingredients
+        });
+        
+        await recipeRecord.save();
+        console.log('[API] Recipe saved to database');
+      } catch (dbError) {
+        console.warn('[API] Failed to save recipe to database:', dbError.message);
+      }
+    } else {
+      console.log('[API] Database not available, skipping save');
+    }
+    
     res.json(response);
   } catch (error) {
     console.error('[API] Recipe generation error:', error);
+    next(error);
+  }
+});
+
+/**
+ * Get saved recipes
+ * GET /api/recipes
+ */
+app.get('/api/recipes', async (req, res, next) => {
+  if (!dbConnection) {
+    return res.status(503).json({
+      error: {
+        message: 'Database service unavailable',
+        status: 503
+      }
+    });
+  }
+  
+  try {
+    const { limit = 20, diet, search } = req.query;
+    
+    let query = {};
+    
+    if (diet && diet !== 'none') {
+      query.diet = diet;
+    }
+    
+    if (search) {
+      query.$or = [
+        { title: { $regex: search, $options: 'i' } },
+        { ingredientsInput: { $regex: search, $options: 'i' } }
+      ];
+    }
+    
+    const recipes = await Recipe.find(query)
+      .sort({ createdAt: -1 })
+      .limit(parseInt(limit))
+      .select('-__v');
+    
+    res.json({
+      recipes,
+      count: recipes.length
+    });
+  } catch (error) {
+    console.error('[API] Error fetching recipes:', error);
+    next(error);
+  }
+});
+
+/**
+ * Get single recipe by ID
+ * GET /api/recipes/:id
+ */
+app.get('/api/recipes/:id', async (req, res, next) => {
+  if (!dbConnection) {
+    return res.status(503).json({
+      error: {
+        message: 'Database service unavailable',
+        status: 503
+      }
+    });
+  }
+  
+  try {
+    const recipe = await Recipe.findById(req.params.id).select('-__v');
+    
+    if (!recipe) {
+      return res.status(404).json({
+        error: {
+          message: 'Recipe not found',
+          status: 404
+        }
+      });
+    }
+    
+    res.json(recipe);
+  } catch (error) {
+    console.error('[API] Error fetching recipe:', error);
     next(error);
   }
 });
